@@ -1,19 +1,12 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/config/site";
+import { packages } from "@/data/packages";
+import { site } from "@/data/site";
 
-/**
- * XML sitemap served at /sitemap.xml.
- * Single-page site: the homepage is the only indexable URL (the nav items are
- * in-page anchors, not separate routes). Submit https://<domain>/sitemap.xml
- * in Google Search Console.
- */
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    {
-      url: site.url,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
+    { url: `${site.url}/`, changeFrequency: "monthly", priority: 1 },
+    ...packages.map((p) => ({ url: `${site.url}/packages/${p.slug}/`, changeFrequency: "monthly" as const, priority: 0.9 })),
   ];
 }

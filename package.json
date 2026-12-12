@@ -1,26 +1,21 @@
 {
-  "name": "event-template",
+  "name": "ronfest-tour-and-packages",
   "version": "1.0.0",
   "private": true,
-  "description": "Reusable catering / event-management website template. Swap one file per client.",
+  "description": "RONFEST Tour & Packages — Travel with Roni. Group tours across South India.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "type-check": "tsc --noEmit",
-    "sitegen": "node scripts/sitegen.mjs"
+    "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.441.0",
     "next": "14.2.35",
     "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "motion": "^12.23.0",
-    "gsap": "^3.12.5",
-    "lenis": "^1.1.13",
-    "clsx": "^2.1.1",
-    "tailwind-merge": "^2.5.2",
-    "lucide-react": "^0.441.0"
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
     "@types/node": "20.14.11",

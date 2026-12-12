@@ -1,181 +1,114 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
-import { Menu, X, Phone } from "lucide-react";
-import { site, navLinks, telLink, waLink, copy, logoMark } from "@/config/site";
-import { Button } from "@/components/ui/Button";
-import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Menu, Phone, X } from "lucide-react";
+import clsx from "clsx";
+import { nav, site } from "@/data/site";
+import { Logo, WhatsAppIcon } from "./icons";
+import { quickEnquiry, waLink } from "@/lib/whatsapp";
 
 export default function Header() {
-  const [solid, setSolid] = useState(false);
+  const pathname = usePathname();
+  const overHero = pathname === "/" || pathname.startsWith("/packages/");
+  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  // Target to scroll to AFTER the mobile drawer has finished closing.
-  const pendingHash = useRef<string | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > 60);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Lock body scroll only while the drawer is open.
+  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
   }, [open]);
 
-  // Close on Escape.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  // Tap a mobile nav link: remember the target, close the drawer, and scroll
-  // only once the close animation has finished (see onExitComplete below).
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href.startsWith("#")) {
-      e.preventDefault();
-      pendingHash.current = href;
-    }
-    setOpen(false);
-  };
-
-  const runPendingScroll = () => {
-    const href = pendingHash.current;
-    pendingHash.current = null;
-    if (!href) return;
-    const el = document.querySelector(href) as HTMLElement | null;
-    if (!el) return;
-    const header = document.querySelector("header");
-    const offset = header ? header.getBoundingClientRect().height : 0;
-    const top = el.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo({ top, behavior: "smooth" });
-  };
+  const solid = scrolled || !overHero || open;
 
   return (
     <header
-      className={cn(
+      className={clsx(
         "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-        solid
-          ? "border-b border-sand/70 bg-[rgba(255,255,255,0.88)] backdrop-blur-[16px]"
-          : "border-b border-espresso/30 bg-[rgba(36,28,21,0.92)] backdrop-blur-[10px]"
+        solid ? "bg-forest-900/95 py-3 shadow-[0_8px_30px_-12px_rgba(0,0,0,.5)] backdrop-blur-md" : "bg-transparent py-5",
       )}
     >
-      <div className="mx-auto flex max-w-shell items-center justify-between px-5 py-4 md:px-8">
-        <Link href="/" className="flex items-center gap-3 leading-none" aria-label={`${site.fullName} home`}>
-          {logoMark && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoMark} alt="" aria-hidden className="h-9 w-9 object-contain" />
-          )}
-          <span className="flex flex-col">
-          <span className={cn("font-display text-2xl tracking-wide transition-colors", solid ? "text-espresso" : "text-ivory")}>
-            {site.name}
-          </span>
-          <span className={cn("mt-0.5 font-sans text-[0.6rem] uppercase tracking-[0.24em] transition-colors", solid ? "text-saffron-2" : "text-ivory/70")}>
-            {site.kicker}
-          </span>
-          </span>
+      <div className="shell flex items-center justify-between gap-6">
+        <Link href="/" aria-label={`${site.name} home`} className="shrink-0">
+          <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary">
-          {navLinks.map((l) => (
+        <nav className="hidden items-center gap-8 lg:flex" aria-label="Main">
+          {nav.map((n) => (
             <Link
-              key={l.href}
-              href={l.href}
-              className={cn("link-underline font-sans text-sm transition-colors", solid ? "text-ink hover:text-espresso" : "text-ivory/90 hover:text-ivory")}
+              key={n.href}
+              href={n.href}
+              className="text-[13px] font-medium tracking-wide text-ivory/80 transition hover:text-gold-light"
             >
-              {l.label}
+              {n.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="flex items-center gap-2">
           <a
-            href={telLink}
-            aria-label="Call us"
-            className={cn(
-              "grid h-10 w-10 place-items-center rounded-full border transition-colors",
-              solid ? "border-sand text-espresso hover:bg-[var(--saffron-soft)]" : "border-ivory/40 text-ivory hover:bg-ivory/10"
-            )}
+            href={site.phoneHref}
+            className="hidden items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-semibold text-ivory/90 transition hover:text-gold-light md:inline-flex"
           >
-            <Phone size={16} />
+            <Phone className="h-4 w-4" /> {site.phoneDisplay}
           </a>
-          <Button href={copy.cta.primaryHref} variant={solid ? "primary" : "gold"}>
-            {copy.cta.primary}
-          </Button>
+          <a
+            href={waLink(quickEnquiry())}
+            target="_blank"
+            rel="noopener"
+            className="btn-gold hidden !px-5 !py-2.5 sm:inline-flex"
+          >
+            <WhatsAppIcon className="h-4 w-4" /> Book on WhatsApp
+          </a>
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-ivory lg:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
-
-        <button
-          className={cn("grid h-10 w-10 place-items-center rounded-full transition-colors lg:hidden", solid ? "text-espresso" : "text-ivory")}
-          aria-label="Open menu"
-          aria-expanded={open}
-          onClick={() => setOpen(true)}
-        >
-          <Menu size={22} />
-        </button>
       </div>
 
-      <AnimatePresence onExitComplete={runPendingScroll}>
-        {open && (
-          <motion.div className="fixed inset-0 z-[60] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            {/* Backdrop — tap outside the panel to close */}
-            <motion.div
-              aria-hidden
-              onClick={() => setOpen(false)}
-              className="absolute inset-0 bg-ink/60 backdrop-blur-sm"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-            />
-
-            {/* Drawer */}
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Menu"
-              className="absolute right-0 top-0 flex h-full w-[82%] max-w-sm flex-col bg-espresso px-6 pb-8 pt-5 text-ivory shadow-[0_0_60px_rgba(0,0,0,0.5)]"
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "tween", ease: [0.22, 1, 0.36, 1], duration: 0.5 }}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-display text-2xl">{site.name}</span>
-                <button aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-full text-ivory">
-                  <X size={22} />
-                </button>
-              </div>
-              <nav className="mt-10 flex flex-col gap-1" aria-label="Mobile">
-                {navLinks.map((l, i) => (
-                  <motion.div key={l.href} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + i * 0.08 }}>
-                    <a href={l.href} onClick={(e) => handleNavClick(e, l.href)} className="block border-b border-ivory/10 py-4 font-display text-3xl">
-                      {l.label}
-                    </a>
-                  </motion.div>
-                ))}
-              </nav>
-              <div className="mt-auto flex flex-col gap-3">
-                <Button href={waLink()} variant="whatsapp" external onClick={() => setOpen(false)}>
-                  {copy.cta.whatsapp}
-                </Button>
-                <Button href={telLink} variant="outline" className="border-ivory/50 text-ivory" onClick={() => setOpen(false)}>
-                  Call {site.phone}
-                </Button>
-              </div>
-            </motion.div>
-          </motion.div>
+      {/* Mobile menu */}
+      <div
+        className={clsx(
+          "fixed inset-x-0 bottom-0 top-[68px] bg-forest-900 transition-all duration-500 lg:hidden",
+          open ? "visible opacity-100" : "invisible opacity-0",
         )}
-      </AnimatePresence>
+      >
+        <nav className="shell flex h-full flex-col pt-8 pb-10" aria-label="Mobile">
+          {nav.map((n, i) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              onClick={() => setOpen(false)}
+              className="border-b border-white/10 py-5 font-display text-3xl text-ivory"
+              style={{ transitionDelay: `${i * 40}ms` }}
+            >
+              {n.label}
+            </Link>
+          ))}
+          <div className="mt-auto grid gap-3">
+            <a href={waLink(quickEnquiry())} target="_blank" rel="noopener" className="btn-wa w-full">
+              <WhatsAppIcon className="h-5 w-5" /> Book on WhatsApp
+            </a>
+            <a href={site.phoneHref} className="btn-ghost w-full">
+              <Phone className="h-4 w-4" /> Call {site.phoneDisplay}
+            </a>
+          </div>
+        </nav>
+      </div>
     </header>
   );
 }
