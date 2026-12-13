@@ -69,7 +69,7 @@ export default function Hero() {
         <div className="max-w-3xl">
           <p className="eyebrow animate-fadeup !text-gold-light">RONFEST Tour &amp; Packages · Travel with Roni</p>
           <h1 className="mt-6 animate-fadeup font-display text-[2.9rem] leading-[0.98] tracking-[-0.025em] [animation-delay:.1s] sm:text-7xl lg:text-[5.6rem]">
-            Discover India,
+            Travel India,
             <br />
             <em className="font-light italic text-gold-light">the Roni way.</em>
           </h1>
