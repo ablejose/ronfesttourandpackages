@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { packages } from "@/data/packages";
+import { allPackages as packages } from "@/data/packages";
 import { site } from "@/data/site";
 
 export const dynamic = "force-static";

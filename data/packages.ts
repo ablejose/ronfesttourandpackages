@@ -19,8 +19,21 @@ export type Spot = {
 
 export type MenuGroup = { meal: string; note?: string; items: string[] };
 
+export type Region = "south" | "beach" | "north" | "himalaya";
+
+export const regions: { id: Region; label: string; blurb: string }[] = [
+  { id: "south", label: "South India", blurb: "Hills, backwaters & temples" },
+  { id: "beach", label: "Beaches & Islands", blurb: "Goa & the Andamans" },
+  { id: "north", label: "Heritage North", blurb: "Forts, palaces & the Ganga" },
+  { id: "himalaya", label: "Himalayas", blurb: "Kashmir to Sikkim" },
+];
+
 export type TourPackage = {
   slug: string;
+  region: Region;
+  days: number;
+  /** RONFEST's own fixed-departure group tours from Kerala. Others are sample itineraries, tailored per group. */
+  signature?: boolean;
   name: string;
   route: string[];
   kind: "day" | "multi";
@@ -38,15 +51,18 @@ export type TourPackage = {
   highlights: string[];
   spots: Spot[];
   itinerary: Day[];
-  menu: MenuGroup[];
+  menu?: MenuGroup[];
   inclusions: string[];
   exclusions?: string[];
   facilities?: string[];
 };
 
-export const packages: TourPackage[] = [
+const packages: TourPackage[] = [
   {
     slug: "wayanad-ooty",
+    region: "south",
+    days: 4,
+    signature: true,
     name: "Wayanad & Ooty Highlands",
     route: ["Wayanad", "Ooty"],
     kind: "multi",
@@ -189,6 +205,9 @@ export const packages: TourPackage[] = [
   },
   {
     slug: "kuttanad-backwaters",
+    region: "south",
+    days: 1,
+    signature: true,
     name: "Kuttanad Backwater Day Trip",
     route: ["Kuttanad", "Alappuzha"],
     kind: "day",
@@ -274,6 +293,9 @@ export const packages: TourPackage[] = [
   },
   {
     slug: "mysore-coorg",
+    region: "south",
+    days: 4,
+    signature: true,
     name: "Mysore & Coorg Royal Trail",
     route: ["Mysuru", "Coorg"],
     kind: "multi",
@@ -416,4 +438,8 @@ export const packages: TourPackage[] = [
   },
 ];
 
-export const getPackage = (slug: string) => packages.find((p) => p.slug === slug);
+import { indiaPackages } from "./packages-india";
+
+export const signaturePackages = packages;
+export const allPackages: TourPackage[] = [...packages, ...indiaPackages];
+export const getPackage = (slug: string) => allPackages.find((p) => p.slug === slug);

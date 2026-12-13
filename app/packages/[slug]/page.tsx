@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { BedDouble, Check, ChevronRight, Clock, MapPin, Sparkles, UtensilsCrossed, X } from "lucide-react";
-import { getPackage, packages } from "@/data/packages";
+import { BedDouble, Check, ChevronRight, Clock, Info, MapPin, Sparkles, UtensilsCrossed, X } from "lucide-react";
+import { allPackages as packages, getPackage, regions } from "@/data/packages";
 import { site } from "@/data/site";
 import Bento from "@/components/Bento";
 import Itinerary from "@/components/Itinerary";
@@ -29,18 +29,24 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-const subnav = [
-  { id: "places", label: "Places" },
-  { id: "overview", label: "Overview" },
-  { id: "itinerary", label: "Itinerary" },
-  { id: "food", label: "Food" },
-  { id: "inclusions", label: "Inclusions" },
-];
 
 export default function PackagePage({ params }: { params: { slug: string } }) {
   const pkg = getPackage(params.slug);
   if (!pkg) notFound();
-  const others = packages.filter((p) => p.slug !== pkg.slug);
+  // Same region first, then signature tours, then the rest: always three suggestions.
+  const others = [
+    ...packages.filter((p) => p.slug !== pkg.slug && p.region === pkg.region),
+    ...packages.filter((p) => p.slug !== pkg.slug && p.region !== pkg.region && p.signature),
+    ...packages.filter((p) => p.slug !== pkg.slug && p.region !== pkg.region && !p.signature),
+  ].slice(0, 3);
+  const subnav = [
+    { id: "places", label: "Places" },
+    { id: "overview", label: "Overview" },
+    { id: "itinerary", label: "Itinerary" },
+    ...(pkg.menu ? [{ id: "food", label: "Food" }] : []),
+    { id: "inclusions", label: "Inclusions" },
+  ];
+  const regionLabel = regions.find((r) => r.id === pkg.region)?.label;
 
   const facts = [
     { icon: Clock, label: "Duration", value: pkg.duration },
@@ -61,10 +67,12 @@ export default function PackagePage({ params }: { params: { slug: string } }) {
             <ChevronRight className="h-3.5 w-3.5" />
             <Link href="/#packages" className="hover:text-ivory">Packages</Link>
             <ChevronRight className="h-3.5 w-3.5" />
+            <span className="text-ivory/90">{regionLabel}</span>
+            <ChevronRight className="h-3.5 w-3.5" />
             <span className="text-ivory">{pkg.name}</span>
           </nav>
           <p className="eyebrow mt-8 animate-fadeup !text-gold-light">
-            {pkg.duration} · {pkg.states}
+            {pkg.signature ? "Signature group tour" : regionLabel} · {pkg.duration} · {pkg.states}
           </p>
           <h1 className="mt-5 max-w-4xl animate-fadeup font-display text-[2.6rem] leading-[1.02] tracking-[-0.02em] [animation-delay:.1s] sm:text-7xl">
             {pkg.name}
@@ -147,6 +155,15 @@ export default function PackagePage({ params }: { params: { slug: string } }) {
                 </li>
               ))}
             </ul>
+            {!pkg.signature && (
+              <p className="mt-6 flex gap-3 rounded-xl bg-gold/10 px-4 py-3.5 text-sm leading-relaxed text-ink/80 ring-1 ring-gold/30">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-dark" />
+                <span>
+                  <strong className="font-semibold text-ink">A sample itinerary.</strong> Dates, hotels, transport and
+                  inclusions are tailored to your group and confirmed in your quote. Want to add a day or a place? Just ask.
+                </span>
+              </p>
+            )}
             <p className="mt-6 text-sm text-muted">
               <span className="font-semibold text-ink">Best for:</span> {pkg.idealFor}. <span className="font-semibold text-ink">Schedule:</span> {pkg.rhythm}.
             </p>
@@ -158,6 +175,7 @@ export default function PackagePage({ params }: { params: { slug: string } }) {
             <Itinerary days={pkg.itinerary} />
           </section>
 
+          {pkg.menu && (
           <section id="food">
             <p className="eyebrow">Food menu</p>
             <h2 className="h-section mt-4">What&apos;s on the table</h2>
@@ -177,6 +195,7 @@ export default function PackagePage({ params }: { params: { slug: string } }) {
               ))}
             </div>
           </section>
+          )}
 
           <section id="inclusions">
             <p className="eyebrow">What&apos;s included</p>
@@ -236,7 +255,7 @@ export default function PackagePage({ params }: { params: { slug: string } }) {
         <div className="shell">
           <p className="eyebrow">More journeys</p>
           <h2 className="h-section mt-4">You might also like</h2>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <div className="mt-12 grid gap-6 lg:grid-cols-3">
             {others.map((p, i) => (
               <PackageCard key={p.slug} pkg={p} index={i} />
             ))}

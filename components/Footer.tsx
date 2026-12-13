@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Clock, MapPin, Phone } from "lucide-react";
 import { site } from "@/data/site";
-import { packages } from "@/data/packages";
+import { allPackages } from "@/data/packages";
 import { InstagramIcon, Logo, WhatsAppIcon } from "./icons";
 import { quickEnquiry, waLink } from "@/lib/whatsapp";
+
+const packages = allPackages.slice(0, 8);
 
 export default function Footer() {
   return (
@@ -38,6 +40,11 @@ export default function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/#packages" className="text-[15px] font-semibold text-gold-light hover:text-gold">
+                All {allPackages.length} packages →
+              </Link>
+            </li>
           </ul>
         </div>
 

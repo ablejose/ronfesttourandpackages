@@ -2,65 +2,29 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  Bus,
   Compass,
   GraduationCap,
   Map,
   MessageCircle,
   ShieldCheck,
-  UtensilsCrossed,
   Coffee,
-  Fuel,
 } from "lucide-react";
 import Hero from "@/components/Hero";
-import PackageCard from "@/components/PackageCard";
-import CompareTable from "@/components/CompareTable";
+import PackageExplorer from "@/components/PackageExplorer";
+import TrustCompare from "@/components/TrustCompare";
 import DestinationTabs from "@/components/DestinationTabs";
 import Faq from "@/components/Faq";
 import { WhatsAppIcon } from "@/components/icons";
-import { packages } from "@/data/packages";
+import { allPackages } from "@/data/packages";
 import { site } from "@/data/site";
 import { quickEnquiry, waLink } from "@/lib/whatsapp";
 
 const trust = [
-  { icon: UtensilsCrossed, label: "Unlimited food" },
-  { icon: Compass, label: "Guide on every tour" },
-  { icon: ShieldCheck, label: "Tolls, permits & bata included" },
-  { icon: Bus, label: "49-seater air bus" },
-  { icon: GraduationCap, label: "Built for institutions" },
-];
-
-const reasons = [
-  {
-    icon: UtensilsCrossed,
-    title: "Food that keeps coming",
-    text: "Kerala breakfasts, biriyani lunches and alfaham nights. Unlimited on the Wayanad & Ooty tour, with drinking water all day.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "One price, everything in",
-    text: "Bus, tax, toll, permit, parking, driver bata and entry tickets are part of the package. No collections on the road.",
-  },
-  {
-    icon: Bus,
-    title: "Coaches made for long nights",
-    text: "49-seater air bus with push-back seats, a charging port at every seat and a drinking-water cooler on board.",
-  },
-  {
-    icon: Compass,
-    title: "A guide who knows the way",
-    text: "An experienced tour guide travels with every group, so the day runs on time and nobody gets left behind.",
-  },
-  {
-    icon: GraduationCap,
-    title: "Ready for college tours",
-    text: "Pickup from your campus and separate rooms for faculty, so teachers can relax as much as the students.",
-  },
-  {
-    icon: Fuel,
-    title: "Stops when you need them",
-    text: "Planned breaks at petrol bunks and restaurants with clean washrooms, every few hours on the road.",
-  },
+  { icon: Map, label: "Day-by-day plans, published upfront" },
+  { icon: ShieldCheck, label: "Tolls, parking & permits included" },
+  { icon: Compass, label: "Guide or coordinator on every trip" },
+  { icon: MessageCircle, label: "Book on WhatsApp, 24 hours" },
+  { icon: GraduationCap, label: "College, family & office groups" },
 ];
 
 const steps = [
@@ -98,27 +62,17 @@ export default function Home() {
             <div data-reveal>
               <p className="eyebrow">Signature packages</p>
               <h2 className="h-section mt-5">
-                Choose your journey. <span className="italic text-forest-600">We plan every hour of it.</span>
+                {allPackages.length} journeys across India. <span className="italic text-forest-600">One trusted planner.</span>
               </h2>
             </div>
             <p data-reveal className="max-w-lg text-[15px] leading-relaxed text-muted lg:justify-self-end">
-              From a single day on the Kuttanad backwaters to four days across the Western Ghats. Every package includes
-              transport, food and sightseeing. Open one for the hour-by-hour plan and full menu.
+              Our signature group tours from Kerala, plus India&apos;s most-loved routes from Kashmir to the Andamans. Filter
+              by region or trip length, open any package for the day-by-day plan, and book it on WhatsApp.
             </p>
           </div>
 
-          <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
-            {packages.map((p, i) => (
-              <PackageCard key={p.slug} pkg={p} index={i} />
-            ))}
-          </div>
-
-          <div className="mt-20">
-            <div className="mb-6 flex items-end justify-between gap-4" data-reveal>
-              <h3 className="font-display text-2xl text-ink sm:text-3xl">Compare at a glance</h3>
-              <p className="text-sm text-muted sm:hidden">Swipe →</p>
-            </div>
-            <CompareTable />
+          <div className="mt-12">
+            <PackageExplorer />
           </div>
         </div>
       </section>
@@ -140,37 +94,22 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Why Roni */}
+      {/* Why Roni: others vs us */}
       <section id="why" className="py-20 sm:py-28">
-        <div className="shell grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-          <div data-reveal className="relative min-h-[420px] overflow-hidden rounded-[26px] lg:min-h-0">
-            <Image src="/images/tea-estate.webp" alt="Tea estates in the Nilgiris" fill sizes="(min-width:1024px) 520px, 100vw" className="object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-forest-900/90 via-forest-900/10 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-8 sm:p-10">
-              <p className="font-display text-3xl italic leading-tight text-ivory sm:text-4xl">“Travel with Roni.”</p>
-              <p className="mt-3 max-w-xs text-sm text-ivory/75">
-                A promise that the bus is on time, the food is hot and every person in the group gets home happy.
-              </p>
-            </div>
-          </div>
-
-          <div>
+        <div className="shell">
+          <div className="mb-12 grid gap-6 lg:grid-cols-2 lg:items-end">
             <div data-reveal>
-              <p className="eyebrow">Why travel with Roni</p>
-              <h2 className="h-section mt-5">The details are what make a trip.</h2>
+              <p className="eyebrow">Why groups choose Roni</p>
+              <h2 className="h-section mt-5">
+                Not just a bus and a hotel. <span className="italic text-forest-600">See the difference.</span>
+              </h2>
             </div>
-            <div className="mt-12 grid gap-px overflow-hidden rounded-[22px] bg-ink/[0.08] ring-1 ring-ink/[0.08] sm:grid-cols-2">
-              {reasons.map(({ icon: Icon, title, text }, i) => (
-                <div key={title} data-reveal style={{ ["--d" as string]: `${i * 70}ms` }} className="bg-ivory p-7">
-                  <span className="grid h-11 w-11 place-items-center rounded-full bg-forest text-gold">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-5 font-display text-xl text-ink">{title}</h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-muted">{text}</p>
-                </div>
-              ))}
-            </div>
+            <p data-reveal className="max-w-lg text-[15px] leading-relaxed text-muted lg:justify-self-end">
+              Most trips go wrong in the small things: surprise charges, cold food, missed stops. Here is what changes when
+              you travel with RONFEST.
+            </p>
           </div>
+          <TrustCompare />
         </div>
       </section>
 

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, MapPin } from "lucide-react";
-import type { TourPackage } from "@/data/packages";
+import { regions, type TourPackage } from "@/data/packages";
 import { WhatsAppIcon } from "./icons";
 import { quickEnquiry, waLink } from "@/lib/whatsapp";
 
@@ -11,7 +11,7 @@ export default function PackageCard({ pkg, index = 0 }: { pkg: TourPackage; inde
     <article
       data-reveal
       style={{ ["--d" as string]: `${index * 110}ms` }}
-      className="group flex flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_1px_0_rgba(20,32,30,.06),0_24px_60px_-30px_rgba(14,38,34,.35)] ring-1 ring-ink/[0.06] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_40px_80px_-35px_rgba(14,38,34,.55)]"
+      className="group flex w-full flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_1px_0_rgba(20,32,30,.06),0_24px_60px_-30px_rgba(14,38,34,.35)] ring-1 ring-ink/[0.06] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_40px_80px_-35px_rgba(14,38,34,.55)]"
     >
       <Link href={href} className="relative block aspect-[4/3] overflow-hidden" aria-label={`${pkg.name} details`}>
         <Image
@@ -25,9 +25,15 @@ export default function PackageCard({ pkg, index = 0 }: { pkg: TourPackage; inde
         <span className="absolute left-4 top-4 rounded-full bg-ivory/95 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-forest">
           {pkg.duration}
         </span>
-        <span className="absolute right-4 top-4 rounded-full bg-forest-900/70 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-light backdrop-blur">
-          {pkg.kind === "day" ? "Day trip" : "Multi-day"}
-        </span>
+        {pkg.signature ? (
+          <span className="absolute right-4 top-4 rounded-full bg-gold px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-forest-900">
+            Signature group tour
+          </span>
+        ) : (
+          <span className="absolute right-4 top-4 rounded-full bg-forest-900/70 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-light backdrop-blur">
+            {regions.find((r) => r.id === pkg.region)?.label}
+          </span>
+        )}
         <span className="absolute bottom-4 left-4 flex items-center gap-1.5 text-sm font-medium text-ivory">
           <MapPin className="h-4 w-4 text-gold" /> {pkg.route.join(" → ")}
         </span>

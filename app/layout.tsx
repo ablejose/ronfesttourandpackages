@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
 import "./globals.css";
 import { site } from "@/data/site";
-import { packages } from "@/data/packages";
+import { allPackages as packages } from "@/data/packages";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFab from "@/components/WhatsAppFab";
@@ -23,6 +23,13 @@ export const metadata: Metadata = {
     "college tour packages",
     "Wayanad Ooty tour",
     "Mysore Coorg tour",
+    "Kashmir tour package",
+    "Golden Triangle tour",
+    "Goa tour package",
+    "Manali tour package",
+    "Ladakh tour package",
+    "Andaman tour package",
+    "India tour packages from Kerala",
     "Kuttanad day trip",
     "Alappuzha backwaters trip",
     "Adoor tour operator",

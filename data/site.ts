@@ -4,7 +4,7 @@ export const site = {
   tagline: "Travel with Roni",
   motto: "Explore more, travel more.",
   description:
-    "RONFEST Tour & Packages plans all-inclusive group tours from Adoor, Kerala to Wayanad, Ooty, Mysore, Coorg and the Kuttanad backwaters. Food, bus, guide, tolls and permits included. Book on WhatsApp.",
+    "RONFEST Tour & Packages, Adoor: hand-planned tours across India. Kerala backwaters, Wayanad, Ooty, Mysore & Coorg group tours, plus Kashmir, Ladakh, Manali, Goa, Andaman, Rajasthan and the Golden Triangle. Book on WhatsApp.",
   url: "https://ronfesttourandpackages.vercel.app",
   phoneDisplay: "+91 92876 73844",
   phoneHref: "tel:+919287673844",
